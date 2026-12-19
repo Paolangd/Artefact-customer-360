@@ -24,7 +24,7 @@ streamlit run app/dashboard.py
 - `models/`: the SQL files (01 staging, 02 marts, 03 customer_360, 04 checks)
 - `app/`: the dashboard
 - `docs/`: the business context, data notes, model, recommendations, answers to the acceptance questions and screenshots
-- 'docs/screenshots/': screenshots of the 6 dashboard  pages 
+- `docs/: screenshots/`: screenshots of the 6 dashboard pages 
 
 ## Choices I made
 - **DuckDB.** It is a small database on my computer. It is fast. It needs no server.
