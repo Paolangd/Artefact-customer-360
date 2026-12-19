@@ -1,90 +1,104 @@
-# Modèle de données et définitions métier
+# Data model and definitions
 
-## Schéma (modèle en étoile)
+## Model diagram
 
 ```mermaid
 erDiagram
-    dim_customer ||--o{ fct_accounts : possede
-    dim_customer ||--o{ fct_transactions : realise
-    dim_customer ||--o{ fct_loans : souscrit
-    dim_customer ||--o{ fct_cards : detient
-    dim_customer ||--o{ fct_interactions : contacte
-    dim_customer ||--o{ fct_complaints : depose
-    dim_customer ||--o{ fct_offers : recoit
-    dim_branch ||--o{ dim_customer : rattache
-    dim_channel ||--o{ fct_transactions : passe_par
-    dim_customer ||--|| customer_360 : resume
+    dim_customer ||--o{ fct_accounts : has
+    dim_customer ||--o{ fct_transactions : makes
+    dim_customer ||--o{ fct_loans : takes
+    dim_customer ||--o{ fct_cards : holds
+    dim_customer ||--o{ fct_interactions : contacts
+    dim_customer ||--o{ fct_complaints : files
+    dim_customer ||--o{ fct_offers : receives
+    dim_branch ||--o{ dim_customer : serves
+    dim_channel ||--o{ fct_transactions : used_in
+    dim_customer ||--|| customer_360 : summarized_in
 ```
 
-## Pourquoi cette structure
-- **Dimensions** (client, agence, canal) : qui, où, comment. Elles changent rarement.
-- **Faits** (transactions, comptes, crédits, cartes, contacts, plaintes, offres) : ce qui se passe, une ligne par événement.
-- **customer_360** : une table large, une ligne par client, qui rassemble tous les indicateurs. C'est elle que lit le tableau de bord. Ça évite de refaire des jointures compliquées à chaque graphique.
+## Why this structure
+- **Dimensions** tell us who, where and how: customer, branch and channel. They rarely change.
+- **Facts** tell us what happened: transactions, accounts, loans, cards, contacts, complaints and offers. One row is one event.
+- **customer_360** is one wide table with one row per customer. It has all the key numbers. The dashboard reads this table. So it does not need complex joins.
 
-## Dictionnaire des tables
-
-| Table | Grain | Rôle |
+## Tables
+| Table | One row is | What it is for |
 |---|---|---|
-| staging.params | 1 ligne | Date d'analyse et seuils (90 jours, 45 jours, 3 points...) |
-| staging.stg_* | comme la source | Données nettoyées : âge, statuts, indicateurs de contrôle |
-| marts.dim_customer | 1 par client | Profil, tranche d'âge, tranche de revenu, agence |
-| marts.dim_branch / dim_channel | 1 par agence / canal | Référentiels |
-| marts.fct_transactions | 1 par transaction | Montant signé, mois, canal numérique ou non |
-| marts.fct_accounts / loans / cards | 1 par produit | Produits détenus |
-| marts.fct_interactions / complaints | 1 par contact / plainte | Relation client |
-| marts.fct_offers | 1 par offre | Offres envoyées et acceptées, consentement |
-| marts.offer_stats | 1 par type d'offre | Taux de conversion et valeur attendue |
-| marts.customer_360 | 1 par client | Tous les indicateurs, le risque, la meilleure action |
+| staging.params | 1 row | The analysis date and the limits (90 days, 45 days, 3 points) |
+| staging.stg_* | the same as the source | Clean data: age, status, check columns |
+| marts.dim_customer | a customer | Profile, age band, income band, branch |
+| marts.dim_branch, dim_channel | a branch, a channel | Reference lists |
+| marts.fct_transactions | a transaction | Amount with sign, month, digital or not |
+| marts.fct_accounts, fct_loans, fct_cards | a product | The products a customer has |
+| marts.fct_interactions, fct_complaints | a contact, a complaint | The relationship with the customer |
+| marts.fct_offers | an offer | Offers sent and accepted, marketing consent |
+| marts.offer_stats | an offer type | Conversion rate and expected value |
+| marts.customer_360 | a customer | All key numbers, the risk and the best action |
 
-## Colonnes principales de customer_360
-| Colonne | Sens |
+## Main columns of customer_360
+| Column | Meaning |
 |---|---|
-| total_balance_xof | Somme des soldes courants du client |
-| nb_products | Comptes + cartes utilisables + crédits |
-| nb_txn_90d / nb_txn_prev_90d | Transactions sur les 90 derniers jours / les 90 jours d'avant |
-| days_since_last_txn | Jours depuis la dernière transaction |
-| is_active | 1 si au moins une transaction en 90 jours |
-| is_high_value | 1 si dans les 20 % des plus gros soldes ou Premier |
-| is_digitally_engaged | Accès digital et au moins 2 transactions digitales en 90 jours |
-| is_digitally_dormant_salary | Salaire domicilié mais aucune transaction digitale en 90 jours |
-| risk_score / risk_level / risk_reasons | Score en points, niveau, et explication en texte |
-| next_best_action | Meilleure action commerciale ou de service |
-| nbo_expected_value_xof | Valeur attendue de cette action |
-| is_cross_sell_eligible | 1 si on peut proposer une offre (accord marketing, pas de problème en cours) |
-| business_class | Classe métier déduite (voir plus bas) |
-| dq_* | Colonnes de contrôle qualité, gardées pour transparence |
+| total_balance_xof | The sum of the customer's current balances |
+| nb_products | Accounts, usable cards and loans |
+| nb_txn_90d, nb_txn_prev_90d | Transactions in the last 90 days, and in the 90 days before |
+| days_since_last_txn | Days since the last transaction |
+| is_active | 1 if there is at least 1 transaction in 90 days |
+| is_high_value | 1 if in the top 20% of balances, or Premier |
+| is_digitally_engaged | Has digital access and at least 2 digital transactions in 90 days |
+| is_digitally_dormant_salary | Gets a salary, but has no digital transaction in 90 days |
+| risk_score, risk_level, risk_reasons | The points, the level and the reasons in words |
+| next_best_action | The best action for this customer |
+| nbo_expected_value_xof | The expected value of that action |
+| is_cross_sell_eligible | 1 if we can send an offer |
+| business_class | A group name, like "High-value customer at risk" |
+| dq_* | Data quality check columns |
 
-## Définitions métier
-| Notion | Règle |
+## Definitions
+| Word | Rule |
 |---|---|
-| Client actif | Au moins 1 transaction dans les 90 jours avant le 31/12/2025 |
-| Activité en baisse | Au moins 3 transactions sur la période précédente et moins de la moitié sur les 90 derniers jours |
-| Client de forte valeur | 20 % des plus gros soldes, ou segment Premier |
-| Carte utilisable | Statut actif, émise avant la date d'analyse, non expirée |
-| Éligible vente croisée | Accord marketing, et aucune plainte ouverte ni impayé |
+| Active customer | At least 1 transaction in the 90 days before 31 December 2025 |
+| Falling activity | At least 3 transactions in the 90 days before, and less than half of that in the last 90 days |
+| High-value customer | Top 20% of balances, or Premier segment |
+| Usable card | Active, issued before the analysis date and not expired |
+| Eligible for cross-sell | Agreed to marketing, with no open complaint and no late payment |
 
-## Score de risque (points)
-| Signal | Points |
+## Risk score
+Each warning sign adds points.
+
+| Warning sign | Points |
 |---|---|
-| Aucune transaction depuis plus de 45 jours | 2 |
-| Activité en baisse | 2 |
-| Plainte ouverte | 2 |
-| Au moins 2 contacts négatifs sur 180 jours | 1 |
-| Retard de paiement sur un crédit | 1 |
-| Compte dormant | 1 |
-| Plainte de gravité haute | 1 |
-| Note de satisfaction de 6 ou moins | 1 |
+| No transaction for more than 45 days | 2 |
+| Falling activity | 2 |
+| Open complaint | 2 |
+| At least 2 bad contacts in 180 days | 1 |
+| Late loan payment | 1 |
+| Dormant account | 1 |
+| Serious complaint | 1 |
+| Satisfaction score of 6 or less | 1 |
 
-Niveaux : **À risque** à partir de 3 points, **À surveiller** à 2 points, sinon **Stable**.
-Pourquoi 3 ? Un seul signal, même fort, ne fait pas un risque. Il faut deux problèmes ou une plainte plus autre chose.
+- 3 points or more: **At risk**
+- 2 points: **Watch**
+- Less than 2 points: **Stable**
 
-## Classes de clients déduites
-| Classe | Règle |
+Why 3 points? One warning sign is not enough. We want two problems, or a complaint plus another sign.
+
+## Customer groups
+| Group | Rule |
 |---|---|
-| Client de valeur à risque | Forte valeur et score de risque de 2 ou plus |
-| Salarié digitalement dormant | Salaire domicilié et aucune transaction digitale en 90 jours |
-| Risque de départ lié aux plaintes | Plainte ouverte ou récente, et activité en baisse |
+| High-value customer at risk | High-value and 2 points or more |
+| Salary customer not using digital | Gets a salary and has no digital transaction in 90 days |
+| Complaint-driven churn risk | Open or recent complaint, and falling activity |
 
-## Priorité de la meilleure action
-Du plus urgent au moins urgent : traiter la plainte ou l'impayé, appel de rétention, non contactable (pas de consentement), activation digitale, nouvelle carte, épargne, crédit consommation, montée en gamme de la carte, aucune action.
-On règle le problème avant de vendre. On ne propose rien sans consentement.
+## Order of the best action
+From most urgent to least urgent:
+1. Solve the complaint or the late payment
+2. Retention call
+3. Cannot contact (no marketing consent)
+4. Digital activation
+5. New card
+6. Savings
+7. Consumer loan
+8. Card upgrade
+9. No action
+
+We fix problems before we sell. We never send an offer without consent.

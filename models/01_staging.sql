@@ -1,21 +1,21 @@
 -- 01_staging.sql
--- Couche "staging" : on nettoie et on type les tables brutes (schéma raw).
--- Règle de la maison : on corrige quand c'est sûr, sinon on garde la valeur et on pose un drapeau dq_*.
+-- Staging layer: we clean the raw tables (schema raw) and give each column its type.
+-- House rule: we fix a value when we are sure. If not, we keep it and add a dq_* flag.
 
 CREATE SCHEMA IF NOT EXISTS staging;
 CREATE SCHEMA IF NOT EXISTS marts;
 
--- Tous les seuils métier au même endroit : on les change ici, tout le reste suit.
+-- All the business limits in one place: change them here and everything else follows.
 CREATE OR REPLACE TABLE staging.params AS
 SELECT
-    DATE '2025-12-31' AS as_of,          -- fin de l'historique des transactions
-    90      AS active_window_days,       -- fenêtre "récent" (jours)
-    45      AS inactive_days,            -- sans opération depuis plus de N jours = inactif
-    CAST(0.5 AS DOUBLE) AS decline_ratio,            -- activité divisée par 2 = baisse
-    CAST(0.8 AS DOUBLE) AS high_value_pct,           -- top 20 % des soldes
-    3       AS risk_threshold,           -- score >= 3 : à risque
-    2       AS watch_threshold,          -- score >= 2 : à surveiller
-    300000  AS min_income_loan;          -- revenu mini pour proposer un crédit
+    DATE '2025-12-31' AS as_of,          -- end of the transaction history
+    90      AS active_window_days,       -- "recent" window (days)
+    45      AS inactive_days,            -- no transaction for more than N days = inactive
+    CAST(0.5 AS DOUBLE) AS decline_ratio,            -- activity cut in half = falling
+    CAST(0.8 AS DOUBLE) AS high_value_pct,           -- top 20% of balances
+    3       AS risk_threshold,           -- score >= 3: at risk
+    2       AS watch_threshold,          -- score >= 2: watch
+    300000  AS min_income_loan;          -- minimum income to offer a loan
 
 CREATE OR REPLACE TABLE staging.stg_customers AS
 SELECT
@@ -70,7 +70,7 @@ SELECT
     t.channel_id,
     h.channel_name,
     h.channel_group,
-    -- la catégorie marchand est aléatoire hors paiements (ex : salaire classé "Fuel") : on la garde seulement quand elle a un sens
+    -- the merchant category is random outside payments (for example a salary put in "Fuel"): we keep it only when it makes sense
     CASE WHEN t.txn_type IN ('card_purchase', 'bill_payment') THEN t.merchant_category END AS merchant_category,
     t.amount_xof,
     t.direction,
@@ -100,7 +100,7 @@ SELECT
     l.purpose,
     l.collateral_flag,
     CAST(l.next_due_date AS DATE) AS next_due_date,
-    -- 6 crédits ont des jours de retard alors que leur statut est "Current" : le retard fait foi
+    -- 6 loans have late days but their status is "Current": the late days count
     (l.days_past_due > 0 OR l.status IN ('Watchlist', 'Delinquent')) AS is_delinquent,
     (CAST(l.origination_date AS DATE) > p.as_of) AS dq_after_as_of
 FROM raw.loans l
@@ -120,7 +120,7 @@ SELECT
     k.contactless_flag,
     k.ecommerce_enabled,
     k.monthly_spend_90d_xof,
-    -- une carte n'est utilisable que si elle est active, déjà émise et non expirée
+    -- a card is usable only if it is active, already issued and not expired
     (k.status = 'Active' AND CAST(k.issue_date AS DATE) <= p.as_of AND CAST(k.expiry_date AS DATE) > p.as_of) AS is_usable
 FROM raw.cards k
 CROSS JOIN staging.params p;
@@ -135,7 +135,7 @@ SELECT
     i.topic,
     i.sentiment,
     i.resolved_flag,
-    -- un délai de résolution n'a pas de sens si la demande n'est pas résolue
+    -- a resolution time makes no sense if the request is not resolved
     CASE WHEN i.resolved_flag THEN i.resolution_time_hours END AS resolution_time_hours,
     i.agent_team,
     i.notes,
@@ -169,7 +169,7 @@ SELECT
     o.accepted_flag,
     o.product_target,
     o.expected_value_xof,
-    -- l'offre envoyée correspond-elle au produit visé ? (souvent non dans le jeu de départ)
+    -- does the offer match the target product? (often not, in the starter data)
     CASE o.offer_type
         WHEN 'Travel card'     THEN o.product_target = 'Travel Card'
         WHEN 'Card upgrade'    THEN o.product_target = 'Visa Gold'
@@ -178,7 +178,7 @@ SELECT
     END AS is_target_consistent
 FROM raw.offers o;
 
--- données synthétiques
+-- synthetic (made-up) data
 CREATE OR REPLACE TABLE staging.stg_app_sessions AS
 SELECT s.customer_id, CAST(s.month_start AS DATE) AS month_start, s.sessions
 FROM raw.app_sessions s;

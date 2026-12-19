@@ -1,13 +1,13 @@
 """
-Données synthétiques pour compléter le jeu de départ.
+Synthetic (made-up) data to complete the starter data set.
 
-Deux tables sont créées (schéma raw) :
-  - app_sessions      : nombre de sessions sur l'appli, par client et par mois
-  - customer_feedback : notes de satisfaction (0-10) avec un commentaire libre
+Two tables are created (schema raw):
+  - app_sessions      : number of app sessions, per customer and per month
+  - customer_feedback : satisfaction scores (0-10) with a free comment
 
-Elles sont fabriquées à partir des vraies données (appli active, opérations digitales,
-plaintes, interactions négatives) pour rester cohérentes. Graine fixe : on obtient
-toujours exactement les mêmes lignes.
+They are made from the real data (active app, digital transactions,
+complaints, negative contacts) so that they stay realistic. Fixed seed: we always
+get exactly the same rows.
 """
 import numpy as np
 import pandas as pd
@@ -18,7 +18,7 @@ DB = "customer360.duckdb"
 AS_OF = pd.Timestamp("2025-12-31")
 
 
-# --- 1. Sessions sur l'appli -------------------------------------------------
+# --- 1. App sessions -------------------------------------------------
 def make_app_sessions(customers, transactions, rng):
     digital = transactions[transactions.channel_id.isin(["CH03", "CH04"])].copy()
     digital["month_start"] = digital.txn_datetime.dt.to_period("M").dt.to_timestamp()
@@ -29,7 +29,7 @@ def make_app_sessions(customers, transactions, rng):
     for c in customers.itertuples():
         for m in months:
             if not c.mobile_app_active:
-                sessions = 0                      # pas d'appli, pas de session
+                sessions = 0                      # no app, no session
             else:
                 n_digital = digital_by_month.get((c.customer_id, m), 0)
                 sessions = rng.poisson(3 + 2.5 * n_digital)
@@ -37,58 +37,58 @@ def make_app_sessions(customers, transactions, rng):
     return pd.DataFrame(rows, columns=["customer_id", "month_start", "sessions"])
 
 
-# --- 2. Avis clients ---------------------------------------------------------
+# --- 2. Customer feedback ---------------------------------------------------------
 COMMENTS = {
     "ATM issue": [
-        "Le distributeur a avalé ma carte et personne ne m'a rappelé avant deux jours.",
-        "Le GAB de mon quartier est souvent en panne, c'est pénible.",
-        "J'ai retiré de l'argent et le montant a été débité sans que les billets sortent.",
+        "The ATM kept my card and nobody called me back for two days.",
+        "The ATM in my area is often broken. It is annoying.",
+        "I withdrew money and the amount was taken, but no cash came out.",
     ],
     "Transfer delay": [
-        "Mon virement est arrivé avec trois jours de retard, j'ai raté un paiement.",
-        "Je n'arrive pas à savoir où est passé mon virement, l'appli ne montre rien.",
-        "Les virements sont trop lents par rapport au mobile money.",
+        "My transfer arrived three days late. I missed a payment.",
+        "I cannot find where my transfer went. The app shows nothing.",
+        "Transfers are too slow compared to mobile money.",
     ],
     "Mobile app issue": [
-        "L'appli plante dès que je me connecte, je dois passer en agence.",
-        "Impossible d'activer mon compte sur l'appli, le code SMS n'arrive jamais.",
-        "L'appli est lente et se déconnecte toute seule.",
+        "The app crashes as soon as I log in. I have to go to the branch.",
+        "I cannot activate my account in the app. The SMS code never comes.",
+        "The app is slow and logs me out by itself.",
     ],
     "Fee complaint": [
-        "On m'a prélevé des frais que je ne comprends pas, personne n'explique.",
-        "Les frais de tenue de compte sont trop élevés pour ce que j'utilise.",
-        "Je n'ai pas été prévenu avant le changement des frais.",
+        "I was charged fees that I do not understand. Nobody explains.",
+        "The account fees are too high for what I use.",
+        "Nobody told me before the fees changed.",
     ],
     "Card dispute": [
-        "Une dépense que je n'ai pas faite apparaît sur ma carte, je veux être remboursé.",
-        "Ma carte a été bloquée sans raison alors que je voyageais.",
-        "Le litige sur ma carte dure depuis des semaines sans réponse.",
+        "A payment that I did not make appears on my card. I want a refund.",
+        "My card was blocked for no reason while I was traveling.",
+        "The dispute on my card has lasted for weeks with no answer.",
     ],
     "Transaction failure": [
-        "Mon paiement a échoué mais l'argent est parti quand même.",
-        "Plusieurs paiements refusés alors que j'avais le solde.",
-        "Une opération en échec et personne ne sait me dire pourquoi.",
+        "My payment failed but the money left my account anyway.",
+        "Several payments were refused even though I had enough money.",
+        "A transaction failed and nobody can tell me why.",
     ],
     "Service quality": [
-        "J'ai attendu plus d'une heure en agence pour un simple renseignement.",
-        "Le conseiller ne m'a pas rappelé comme promis.",
-        "Accueil froid, on m'a renvoyé de guichet en guichet.",
+        "I waited more than one hour at the branch for simple information.",
+        "The advisor did not call me back as promised.",
+        "Cold welcome. I was sent from one desk to another.",
     ],
 }
 POSITIVE = [
-    "Conseiller à l'écoute, mon dossier a été traité rapidement.",
-    "L'appli est pratique, je fais presque tout depuis mon téléphone.",
-    "Rien à dire, tout fonctionne bien.",
-    "Bon accueil en agence, merci à l'équipe.",
+    "The advisor listened to me and my case was handled fast.",
+    "The app is practical. I do almost everything from my phone.",
+    "Nothing to say, everything works well.",
+    "Good welcome at the branch, thank you to the team.",
 ]
 RESOLVED = [
-    "Mon problème a fini par être réglé, merci pour le suivi.",
-    "Après ma réclamation, le service a été réactif.",
+    "My problem was finally solved, thank you for the follow-up.",
+    "After my complaint, the service was fast.",
 ]
 NEUTRAL = [
-    "Service correct, sans plus.",
-    "Ça va, mais j'aimerais plus d'offres adaptées à mon profil.",
-    "Pas de souci particulier pour le moment.",
+    "The service is okay, nothing more.",
+    "It is fine, but I would like more offers that fit my profile.",
+    "No special problem for now.",
 ]
 
 
@@ -101,9 +101,9 @@ def make_feedback(customers, complaints, interactions, rng):
     for c in customers.itertuples():
         has_complaint = c.customer_id in first_complaint.index
         if not has_complaint and rng.random() > 0.35:
-            continue                                   # tout le monde ne répond pas
+            continue                                   # not everyone answers
 
-        # note de base : majorité de passifs et promoteurs
+        # base score: mostly passives and promoters
         score = rng.choice([4, 6, 7, 8, 9, 10], p=[0.08, 0.17, 0.2, 0.2, 0.2, 0.15])
         if c.customer_id in open_complaint:
             score -= 3

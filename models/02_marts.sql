@@ -1,5 +1,5 @@
 -- 02_marts.sql
--- Couche "marts" : le modèle en étoile. Des dimensions (qui, où, par quel canal) et des faits (ce qui s'est passé).
+-- Marts layer: the star model. Dimensions (who, where, which channel) and facts (what happened).
 
 CREATE OR REPLACE TABLE marts.dim_branch AS
 SELECT branch_id, branch_name, city, district, branch_type
@@ -22,10 +22,10 @@ SELECT
     s.segment,
     s.monthly_income_xof,
     CASE
-        WHEN s.monthly_income_xof < 250000  THEN '1. Moins de 250 k'
+        WHEN s.monthly_income_xof < 250000  THEN '1. Under 250 k'
         WHEN s.monthly_income_xof < 600000  THEN '2. 250 k - 600 k'
-        WHEN s.monthly_income_xof < 1200000 THEN '3. 600 k - 1,2 M'
-        ELSE '4. Plus de 1,2 M'
+        WHEN s.monthly_income_xof < 1200000 THEN '3. 600 k - 1.2 M'
+        ELSE '4. Over 1.2 M'
     END AS income_band,
     s.onboarding_date,
     s.tenure_days,
@@ -41,7 +41,7 @@ SELECT
     s.marketing_opt_in,
     s.last_contact_date,
     s.marital_status,
-    -- contrôles qualité (on signale, on ne corrige pas)
+    -- quality checks (we flag, we do not fix)
     (s.occupation = 'Student' AND s.monthly_income_xof > 1000000) AS dq_student_high_income,
     (s.segment = 'Youth' AND s.age > 30)                          AS dq_youth_over_30
 FROM staging.stg_customers s
@@ -72,12 +72,12 @@ CREATE OR REPLACE TABLE marts.fct_offers AS
 SELECT
     o.*,
     c.marketing_opt_in,
-    -- offre d'activation digitale envoyée à quelqu'un qui avait déjà l'appli
+    -- digital activation offer sent to someone who already had the app
     (o.offer_type = 'Digital activation' AND c.mobile_app_active) AS dq_activation_already_active
 FROM staging.stg_offers o
 LEFT JOIN marts.dim_customer c ON c.customer_id = o.customer_id;
 
--- Performance historique de chaque type d'offre : sert à chiffrer la valeur potentielle
+-- Past results of each offer type: used to estimate the possible value
 CREATE OR REPLACE TABLE marts.offer_stats AS
 SELECT
     offer_type,

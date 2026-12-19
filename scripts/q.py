@@ -1,5 +1,5 @@
-"""Petit outil : lance une requête SQL sur la base et affiche le résultat.
-Usage : python scripts/q.py "SELECT COUNT(*) FROM raw.customers"
+"""Small tool: runs an SQL query on the database and prints the result.
+Usage: python scripts/q.py "SELECT COUNT(*) FROM raw.customers"
 """
 import sys
 import duckdb

@@ -1,13 +1,13 @@
 -- 03_customer_360.sql
--- Une ligne par client : produits, soldes, activité, service client, offres, puis les définitions métier.
--- Lecture de haut en bas : CTE de base -> indicateurs -> définitions -> score de risque -> meilleure offre.
+-- One row per customer: products, balances, activity, customer service, offers, then the business definitions.
+-- Read from top to bottom: base CTEs -> numbers -> definitions -> risk score -> best action.
 
 CREATE OR REPLACE TABLE marts.customer_360 AS
 WITH p AS (
     SELECT * FROM staging.params
 ),
 
--- 1. Agrégats par client ------------------------------------------------------
+-- 1. Totals per customer ------------------------------------------------------
 accounts AS (
     SELECT
         customer_id,
@@ -102,7 +102,7 @@ sessions AS (
     SELECT s.customer_id, SUM(s.sessions) AS app_sessions_90d
     FROM staging.stg_app_sessions s
     CROSS JOIN p
-    WHERE date_diff('month', s.month_start, p.as_of) <= 2     -- oct, nov, déc
+    WHERE date_diff('month', s.month_start, p.as_of) <= 2     -- Oct, Nov, Dec
     GROUP BY s.customer_id
 ),
 
@@ -115,7 +115,7 @@ feedback AS (
     WHERE rn = 1
 ),
 
--- 2. Une ligne par client, tous les indicateurs côte à côte -----------------------
+-- 2. One row per customer, all the numbers side by side ---------------------------
 feat AS (
     SELECT
         d.customer_id, d.full_name, d.gender, d.age, d.age_band, d.city, d.district, d.occupation, d.segment,
@@ -177,7 +177,7 @@ feat AS (
     LEFT JOIN feedback   f ON f.customer_id = d.customer_id
 ),
 
--- 3. Définitions métier (les seuils viennent de staging.params) -------------------
+-- 3. Business definitions (the limits come from staging.params) ------------------
 scored AS (
     SELECT
         f.*,
@@ -194,7 +194,7 @@ flags AS (
         (s.balance_pct_rank >= p.high_value_pct OR s.segment = 'Premier')      AS is_high_value,
         (s.has_digital_access AND s.nb_digital_txn_90d >= 2)                    AS is_digitally_engaged,
         (s.salary_domiciled = 1 AND s.nb_digital_txn_90d = 0)                   AS is_digitally_dormant_salary,
-        -- score de risque : chaque signal ajoute des points, et on garde la raison en clair
+        -- risk score: each warning sign adds points, and we keep the reason in words
         CASE WHEN s.days_since_last_txn > p.inactive_days THEN 2 ELSE 0 END
       + CASE WHEN s.is_activity_declining THEN 2 ELSE 0 END
       + CASE WHEN s.nb_open_complaints > 0 THEN 2 ELSE 0 END
@@ -204,14 +204,14 @@ flags AS (
       + CASE WHEN s.nb_high_severity_complaints > 0 THEN 1 ELSE 0 END
       + CASE WHEN s.nps_last <= 6 THEN 1 ELSE 0 END                             AS risk_score,
         NULLIF(RTRIM(
-              CASE WHEN s.days_since_last_txn > p.inactive_days THEN 'inactif depuis ' || CAST(s.days_since_last_txn AS VARCHAR) || ' jours, ' ELSE '' END
-           || CASE WHEN s.is_activity_declining THEN 'activité en forte baisse, ' ELSE '' END
-           || CASE WHEN s.nb_open_complaints > 0 THEN 'plainte ouverte, ' ELSE '' END
-           || CASE WHEN s.nb_negative_interactions_180d >= 2 THEN 'plusieurs contacts négatifs, ' ELSE '' END
-           || CASE WHEN s.max_days_past_due > 0 THEN 'retard de paiement, ' ELSE '' END
-           || CASE WHEN s.nb_dormant_accounts > 0 THEN 'compte dormant, ' ELSE '' END
-           || CASE WHEN s.nb_high_severity_complaints > 0 THEN 'plainte grave, ' ELSE '' END
-           || CASE WHEN s.nps_last <= 6 THEN 'client détracteur, ' ELSE '' END
+              CASE WHEN s.days_since_last_txn > p.inactive_days THEN 'no transaction for ' || CAST(s.days_since_last_txn AS VARCHAR) || ' days, ' ELSE '' END
+           || CASE WHEN s.is_activity_declining THEN 'falling activity, ' ELSE '' END
+           || CASE WHEN s.nb_open_complaints > 0 THEN 'open complaint, ' ELSE '' END
+           || CASE WHEN s.nb_negative_interactions_180d >= 2 THEN 'several bad contacts, ' ELSE '' END
+           || CASE WHEN s.max_days_past_due > 0 THEN 'late payment, ' ELSE '' END
+           || CASE WHEN s.nb_dormant_accounts > 0 THEN 'dormant account, ' ELSE '' END
+           || CASE WHEN s.nb_high_severity_complaints > 0 THEN 'serious complaint, ' ELSE '' END
+           || CASE WHEN s.nps_last <= 6 THEN 'unhappy customer, ' ELSE '' END
         , ', '), '') AS risk_reasons
     FROM scored s
     CROSS JOIN p
@@ -221,43 +221,43 @@ leveled AS (
     SELECT
         f.*,
         CASE
-            WHEN f.risk_score >= p.risk_threshold  THEN 'À risque'
-            WHEN f.risk_score >= p.watch_threshold THEN 'À surveiller'
+            WHEN f.risk_score >= p.risk_threshold  THEN 'At risk'
+            WHEN f.risk_score >= p.watch_threshold THEN 'Watch'
             ELSE 'Stable'
         END AS risk_level
     FROM flags f
     CROSS JOIN p
 ),
 
--- 4. Meilleure offre suivante : on suit un ordre de priorité, la première règle vraie gagne ---
+-- 4. Best next action: we follow a priority order, the first true rule wins ---
 nbo AS (
     SELECT
         l.*,
         CASE
-            WHEN l.nb_open_complaints > 0 OR l.has_delinquent_loan = 1                    THEN 'Traiter la plainte ou l''impayé'
-            WHEN l.risk_level <> 'Stable' AND l.is_high_value                              THEN 'Appel de rétention (conseiller)'
-            WHEN NOT l.marketing_opt_in                                                    THEN 'Non contactable (pas de consentement)'
-            WHEN NOT l.is_digitally_engaged AND l.salary_domiciled = 1                     THEN 'Activation digitale'
-            WHEN l.nb_usable_cards = 0                                                     THEN 'Nouvelle carte (Travel Card)'
-            WHEN l.nb_savings_accounts = 0 AND l.balance_pct_rank >= 0.5                   THEN 'Épargne (Savings Plus / Term Deposit)'
-            WHEN l.nb_loans = 0 AND l.salary_domiciled = 1 AND l.monthly_income_xof >= p.min_income_loan AND l.risk_level = 'Stable' THEN 'Crédit consommation'
-            WHEN l.nb_usable_cards > 0 AND l.has_gold_or_premium = 0 AND l.is_high_value   THEN 'Montée en gamme carte (Visa Gold)'
-            ELSE 'Aucune action prioritaire'
+            WHEN l.nb_open_complaints > 0 OR l.has_delinquent_loan = 1                    THEN 'Solve complaint or late payment'
+            WHEN l.risk_level <> 'Stable' AND l.is_high_value                              THEN 'Retention call'
+            WHEN NOT l.marketing_opt_in                                                    THEN 'Cannot contact (no consent)'
+            WHEN NOT l.is_digitally_engaged AND l.salary_domiciled = 1                     THEN 'Digital activation'
+            WHEN l.nb_usable_cards = 0                                                     THEN 'New card (Travel Card)'
+            WHEN l.nb_savings_accounts = 0 AND l.balance_pct_rank >= 0.5                   THEN 'Savings (Savings Plus / Term Deposit)'
+            WHEN l.nb_loans = 0 AND l.salary_domiciled = 1 AND l.monthly_income_xof >= p.min_income_loan AND l.risk_level = 'Stable' THEN 'Consumer loan'
+            WHEN l.nb_usable_cards > 0 AND l.has_gold_or_premium = 0 AND l.is_high_value   THEN 'Card upgrade (Visa Gold)'
+            ELSE 'No priority action'
         END AS next_best_action
     FROM leveled l
     CROSS JOIN p
 ),
 
--- type d'offre correspondant à l'action (sert à aller chercher le taux de conversion historique)
+-- offer type that matches the action (used to look up the past conversion rate)
 nbo2 AS (
     SELECT
         n.*,
         CASE n.next_best_action
-            WHEN 'Activation digitale'                      THEN 'Digital activation'
-            WHEN 'Nouvelle carte (Travel Card)'                        THEN 'Travel card'
-            WHEN 'Épargne (Savings Plus / Term Deposit)'    THEN 'Savings product'
-            WHEN 'Crédit consommation'                      THEN 'Personal loan'
-            WHEN 'Montée en gamme carte (Visa Gold)'        THEN 'Card upgrade'
+            WHEN 'Digital activation'                      THEN 'Digital activation'
+            WHEN 'New card (Travel Card)'                        THEN 'Travel card'
+            WHEN 'Savings (Savings Plus / Term Deposit)'    THEN 'Savings product'
+            WHEN 'Consumer loan'                      THEN 'Personal loan'
+            WHEN 'Card upgrade (Visa Gold)'        THEN 'Card upgrade'
         END AS nbo_offer_type
     FROM nbo n
 )
@@ -265,26 +265,26 @@ nbo2 AS (
 SELECT
     n.*,
     CASE n.next_best_action
-        WHEN 'Traiter la plainte ou l''impayé'          THEN 'Plainte ouverte ou crédit en retard : on répare avant de vendre'
-        WHEN 'Appel de rétention (conseiller)'          THEN 'Client de valeur avec des signaux de départ'
-        WHEN 'Non contactable (pas de consentement)'    THEN 'Pas d''accord marketing : aucune offre commerciale'
-        WHEN 'Activation digitale'                      THEN 'Salaire domicilié mais peu d''usage digital'
-        WHEN 'Nouvelle carte (Travel Card)'                        THEN 'Aucune carte utilisable'
-        WHEN 'Épargne (Savings Plus / Term Deposit)'    THEN 'Solde au-dessus de la médiane et aucun compte épargne'
-        WHEN 'Crédit consommation'                      THEN 'Salaire domicilié, revenu suffisant, aucun crédit, profil stable'
-        WHEN 'Montée en gamme carte (Visa Gold)'        THEN 'Client de valeur avec une carte d''entrée de gamme'
+        WHEN 'Solve complaint or late payment'          THEN 'Open complaint or late loan: we fix before we sell'
+        WHEN 'Retention call'          THEN 'High-value customer with signs of leaving'
+        WHEN 'Cannot contact (no consent)'    THEN 'No marketing consent: no sales offer'
+        WHEN 'Digital activation'                      THEN 'Salary paid in, but little digital use'
+        WHEN 'New card (Travel Card)'                        THEN 'No usable card'
+        WHEN 'Savings (Savings Plus / Term Deposit)'    THEN 'Balance above the median and no savings account'
+        WHEN 'Consumer loan'                      THEN 'Salary paid in, enough income, no loan, stable profile'
+        WHEN 'Card upgrade (Visa Gold)'        THEN 'High-value customer with an entry-level card'
     END AS next_best_action_reason,
     os.conversion_rate      AS nbo_conversion_rate,
     os.value_per_offer_xof  AS nbo_expected_value_xof,
-    (n.next_best_action IN ('Activation digitale', 'Nouvelle carte (Travel Card)', 'Épargne (Savings Plus / Term Deposit)',
-                            'Crédit consommation', 'Montée en gamme carte (Visa Gold)')) AS is_cross_sell_eligible,
-    -- classes déduites par règles
+    (n.next_best_action IN ('Digital activation', 'New card (Travel Card)', 'Savings (Savings Plus / Term Deposit)',
+                            'Consumer loan', 'Card upgrade (Visa Gold)')) AS is_cross_sell_eligible,
+    -- customer groups made with rules
     (n.is_high_value AND n.risk_score >= p.watch_threshold)                       AS is_high_value_at_risk,
     ((n.nb_open_complaints > 0 OR n.nb_complaints_180d > 0) AND n.nb_txn_90d < n.nb_txn_prev_90d) AS is_complaints_driven_churn_risk,
     CASE
-        WHEN n.is_high_value AND n.risk_score >= p.watch_threshold                                                    THEN 'Client de valeur à risque'
-        WHEN (n.nb_open_complaints > 0 OR n.nb_complaints_180d > 0) AND n.nb_txn_90d < n.nb_txn_prev_90d              THEN 'Risque de départ lié aux plaintes'
-        WHEN n.is_digitally_dormant_salary                                                                            THEN 'Salarié digitalement dormant'
+        WHEN n.is_high_value AND n.risk_score >= p.watch_threshold                                                    THEN 'High-value customer at risk'
+        WHEN (n.nb_open_complaints > 0 OR n.nb_complaints_180d > 0) AND n.nb_txn_90d < n.nb_txn_prev_90d              THEN 'Complaint-driven churn risk'
+        WHEN n.is_digitally_dormant_salary                                                                            THEN 'Salary customer not using digital'
     END AS business_class
 FROM nbo2 n
 CROSS JOIN p

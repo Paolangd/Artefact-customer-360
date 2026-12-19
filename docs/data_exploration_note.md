@@ -1,27 +1,28 @@
-# Notes d'exploration des données
+# Notes from looking at the data
 
-Données au 31/12/2025. 10 tables, 140 clients, 190 comptes, 4 419 transactions (février 2024 à décembre 2025).
+Data as of 31 December 2025. There are 10 tables, 140 customers, 190 accounts and 4,419 transactions (February 2024 to December 2025).
 
-## Ce qui est propre
-- Aucun doublon d'identifiant, aucune clé orpheline (comptes, transactions, cartes, crédits).
-- Tous les clients ont au moins un compte et une transaction.
+## What is clean
+- There are no duplicate IDs.
+- There are no broken links between tables (accounts, transactions, cards, loans).
+- Every customer has at least 1 account and 1 transaction.
 
-## Ce qui pose problème
-- **Profils incohérents** : 9 étudiants sur 17 déclarent plus d'1 M XOF de revenu mensuel. 10 étudiants sur 17 ont plus de 30 ans. 7 des 10 clients "Youth" ont plus de 30 ans.
-- **Prénom et genre** : le genre ne correspond pas au prénom pour un nombre important de clients (23 prénoms clairement féminins sur 45 sont marqués M).
-- **Salaire** : 41 clients reçoivent un virement "salary_credit" sans que le compte soit marqué comme domicilié salaire. 9 comptes sont marqués domiciliés sans aucun salaire reçu.
-- **Catégorie marchand** : remplie au hasard sur des opérations qui n'ont pas de marchand (par exemple un salaire classé "Carburant").
-- **International** : 149 transactions sont marquées internationales, mais la ville de la transaction est toujours celle du client.
-- **Comptes dormants** : 13 comptes dormants portent pourtant 345 transactions.
-- **Crédits** : 6 crédits ont des jours de retard mais le statut "Current". 70 clients sur 95 qui paient une mensualité n'ont aucun crédit enregistré.
-- **Cartes** : 7 cartes bloquées ou expirées ont encore des dépenses sur les 90 derniers jours.
-- **Plaintes** : 42 plaintes pour seulement 7 textes différents. 21 avec compensation pour 215 000 XOF au total.
-- **Interactions** : 36 contacts non résolus ont pourtant un délai de résolution. 20 suivis de plainte sont notés "Positif".
-- **Offres** : seulement 23 offres sur 104 sont cohérentes entre le type d'offre et le produit visé. 18 offres d'activation digitale sur 26 sont allées à des clients déjà actifs sur l'appli. 31 offres sur 130 sont allées à des clients sans accord marketing (29 % acceptées).
-- **Dates après la date d'analyse** : 3 cartes émises, 1 crédit et 1 clôture de plainte datent d'après le 31/12/2025.
+## What is wrong or strange
+- **Customer profiles.** 9 of 17 students say they earn more than 1 million XOF a month. 10 of 17 students are over 30. 7 of 10 "Youth" customers are over 30.
+- **Gender and first name.** The gender often does not match the first name. For example, 23 of 45 clearly female first names are marked M.
+- **Salary.** 41 customers get a salary, but their account is not marked as a salary account. 9 accounts are marked as salary accounts, but never get a salary.
+- **Merchant category.** It looks random. For example, a salary is put in "Fuel".
+- **International flag.** 149 transactions are marked international, but the city is always the customer's own city.
+- **Dormant accounts.** 13 dormant accounts have 345 transactions.
+- **Loans.** 6 loans have late days, but their status is "Current". 70 of 95 customers who pay a loan instalment have no loan in the data.
+- **Cards.** 7 blocked or expired cards still have spending in the last 90 days.
+- **Complaints.** There are 42 complaints, but only 7 different texts. 21 complaints got compensation. The total is 215,000 XOF.
+- **Contacts.** 36 unresolved contacts still have a resolution time. 20 "complaint follow-up" contacts are marked "Positive".
+- **Offers.** Only 23 of 104 offers match their target product. 18 of 26 "Digital activation" offers went to customers who already use the app. 31 of 130 offers went to customers who did not agree to marketing. 29% of them accepted.
+- **Dates after the analysis date.** 3 cards, 1 loan and 1 complaint closing have dates after 31 December 2025.
 
-## Conséquences pour le modèle
-- Je ne fais pas confiance au drapeau "salaire domicilié" seul : je regarde aussi les virements reçus.
-- Je filtre les cartes bloquées ou expirées avant de parler de "cartes utilisables".
-- Je garde les anomalies sous forme de colonnes de contrôle (préfixe dq_) au lieu de les corriger en silence.
-- Je limite les ventes croisées aux clients avec accord marketing.
+## What this means for the model
+- I do not trust the salary flag alone. I also look at salary payments.
+- I count a card as usable only if it is active and not expired.
+- I keep the strange cases in check columns (they start with dq_). I do not fix them in silence.
+- We only send cross-sell offers to customers who agreed to marketing.

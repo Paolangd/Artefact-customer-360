@@ -1,42 +1,44 @@
-# Cadrage business : Customer 360 pour dataBank CI
+# Business context: Customer 360 for dataBank CI
 
-## Problème
-La banque a ses données dans des tables séparées : comptes, transactions, cartes, crédits, contacts, plaintes, offres. Personne n'a une vue unique d'un client. On ne sait pas facilement qui est actif, qui risque de partir, ni à qui proposer quoi.
+## The problem
+dataBank CI keeps its data in many separate tables. There are tables for accounts, transactions, cards, loans, contacts, complaints and offers.
 
-## Qui décide et quoi
-| Qui | Décision | Ce dont il a besoin |
+Nobody can see one customer in one place. So it is hard to know who is active, who may leave and who should get an offer.
+
+## Who needs what
+| Who | What they decide | What they need |
 |---|---|---|
-| Direction générale | Où investir : rétention, digital, ventes croisées | Une vue d'ensemble et 5 à 6 recommandations chiffrées |
-| Responsable des agences | Qui appeler cette semaine | Liste des clients à risque avec la raison de l'alerte |
-| Marketing | À qui envoyer quelle offre, par quel canal | Meilleure action par client, taux de conversion, consentement |
-| Service client | Quelles plaintes traiter en priorité | Plaintes ouvertes et graves, clients concernés |
-| Équipe digitale | Qui activer sur l'appli | Clients à fort revenu peu digitaux |
+| Management | Where to put money: keep customers, digital or cross-sell | A simple view and a few clear recommendations with numbers |
+| Branch managers | Who to call this week | A list of customers at risk, with the reason |
+| Marketing | Who gets which offer, and by which channel | The best action for each customer and the results of past offers |
+| Customer service | Which complaints to solve first | Open and serious complaints, and the customers behind them |
+| Digital team | Who to help start using digital | Customers with a salary who rarely use digital |
 
-## Indicateurs clés
-| Indicateur | Définition |
+## Key numbers (KPIs)
+| KPI | How we measure it |
 |---|---|
-| Client actif | Au moins 1 transaction dans les 90 derniers jours (avant le 31/12/2025) |
-| Clients actifs en % | Clients actifs / clients totaux |
-| Produits par client | Comptes + cartes utilisables + crédits, divisés par le nombre de clients |
-| Encours | Somme des soldes courants |
-| Client digitalement engagé | Accès digital et au moins 2 transactions digitales sur 90 jours |
-| Salarié digitalement dormant | Salaire domicilié mais aucune transaction digitale sur 90 jours |
-| Client de forte valeur | 20 % des plus gros soldes, ou segment Premier |
-| Score de risque | Somme de points (voir le dictionnaire) : à risque si 3 ou plus, à surveiller si 2 |
-| Taux de conversion d'une offre | Offres acceptées / offres envoyées |
-| Valeur attendue d'une action | Taux de conversion historique du type d'offre x valeur moyenne attendue |
+| Active customer | At least 1 transaction in the last 90 days (until 31 December 2025) |
+| Share of active customers | Active customers divided by all customers |
+| Products per customer | Accounts, usable cards and loans, divided by the number of customers |
+| Total balances | The sum of all current balances |
+| Digitally engaged customer | Has digital access and at least 2 digital transactions in 90 days |
+| Salary customer not using digital | Gets a salary at the bank, but has no digital transaction in 90 days |
+| High-value customer | In the top 20% of balances, or in the Premier segment |
+| Risk score | Points for warning signs. 3 points or more is "At risk". 2 points is "Watch" |
+| Offer conversion rate | Offers accepted divided by offers sent |
+| Expected value of an action | The past conversion rate of the offer type, times its average value |
 
-## Ce qu'on ne peut pas mesurer avec ces données
-- Le vrai taux de départ : on n'a pas de date de clôture client.
-- L'évolution des soldes dans le temps : on a seulement le solde courant et une moyenne sur 90 jours.
-- L'usage réel de l'appli : pas de logs de connexion.
-- La satisfaction : pas de questionnaire.
-- Le coût des offres et des appels : donc pas de rentabilité.
+## What we cannot measure with this data
+- Real churn. We do not know when a customer left the bank.
+- Balance changes over time. We only have the current balance and a 90-day average.
+- Real app use. We have no app logs.
+- Satisfaction. We have no survey.
+- Profit. We do not know what an offer or a call costs.
 
-## Données synthétiques ajoutées
-| Table | Pourquoi | Comment | Effet sur le modèle |
+## Data we added (made up)
+| Table | Why we added it | How we made it | Where we use it |
 |---|---|---|---|
-| app_sessions | Mesurer l'usage réel de l'appli | Sessions par mois et par client, aléatoire (Poisson) pour juillet à décembre 2025, à zéro si le client n'a pas l'appli | Alimente "sessions appli 90 jours" |
-| customer_feedback | Avoir une note de satisfaction (NPS) et un verbatim | Tirage aléatoire (seed 42). Note plus basse si le client a une plainte ouverte ou un contact négatif | Alimente 1 point du score de risque (détracteur) |
+| app_sessions | To see how much customers use the app | A random number of sessions per month, from July to December 2025. Zero if the customer has no app | Number of app sessions in 90 days |
+| customer_feedback | To have a satisfaction score (NPS) and a comment | Random, with a fixed seed (42). Scores are lower for customers with an open complaint or a bad contact | 1 point in the risk score (unhappy customer) |
 
-Ces données sont fabriquées. Elles servent à montrer comment le modèle les accueillerait. Elles ne doivent jamais servir à une vraie décision. La graine fixe (42) rend le résultat identique à chaque exécution.
+This data is made up. It only shows how the model would work with real data. Nobody should use it for real decisions. The fixed seed gives the same data every time.

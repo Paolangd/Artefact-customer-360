@@ -1,77 +1,77 @@
 feedback_id,customer_id,feedback_date,channel,nps_score,theme,feedback_text
-FB0001,C0001,2025-05-22,SMS,9,ATM issue,"Après ma réclamation, le service a été réactif."
-FB0002,C0002,2025-10-16,Branch,9,Transfer delay,"Après ma réclamation, le service a été réactif."
-FB0003,C0006,2025-08-23,Mobile App,8,General,"Service correct, sans plus."
-FB0004,C0007,2024-11-07,SMS,6,Mobile app issue,"Impossible d'activer mon compte sur l'appli, le code SMS n'arrive jamais."
-FB0005,C0008,2025-10-07,Mobile App,7,Transfer delay,"Mon virement est arrivé avec trois jours de retard, j'ai raté un paiement."
-FB0006,C0010,2025-11-11,SMS,10,General,"Bon accueil en agence, merci à l'équipe."
-FB0007,C0013,2025-09-01,Branch,7,General,"Service correct, sans plus."
-FB0008,C0015,2025-09-06,Mobile App,8,Mobile app issue,"Après ma réclamation, le service a été réactif."
-FB0009,C0016,2025-12-31,SMS,7,Transaction failure,Mon paiement a échoué mais l'argent est parti quand même.
-FB0010,C0017,2025-05-11,SMS,8,Fee complaint,"Mon problème a fini par être réglé, merci pour le suivi."
-FB0011,C0018,2025-11-05,SMS,8,General,"Service correct, sans plus."
-FB0012,C0019,2025-12-13,SMS,7,General,Pas de souci particulier pour le moment.
-FB0013,C0021,2024-11-15,Branch,9,Card dispute,"Mon problème a fini par être réglé, merci pour le suivi."
-FB0014,C0024,2025-12-03,Branch,4,Service quality,Le conseiller ne m'a pas rappelé comme promis.
-FB0015,C0025,2025-12-14,Mobile App,10,Mobile app issue,"Mon problème a fini par être réglé, merci pour le suivi."
-FB0016,C0027,2025-07-15,SMS,9,Transaction failure,"Mon problème a fini par être réglé, merci pour le suivi."
-FB0017,C0031,2025-12-30,SMS,7,General,Pas de souci particulier pour le moment.
-FB0018,C0032,2025-12-31,SMS,7,Service quality,"Accueil froid, on m'a renvoyé de guichet en guichet."
-FB0019,C0034,2025-11-14,Branch,7,Transfer delay,Les virements sont trop lents par rapport au mobile money.
-FB0020,C0036,2025-08-06,Mobile App,8,Transfer delay,"Mon problème a fini par être réglé, merci pour le suivi."
-FB0021,C0037,2025-05-19,Mobile App,9,Service quality,"Après ma réclamation, le service a été réactif."
-FB0022,C0039,2025-06-01,SMS,9,Fee complaint,"Mon problème a fini par être réglé, merci pour le suivi."
-FB0023,C0042,2025-05-27,Mobile App,3,Transfer delay,Les virements sont trop lents par rapport au mobile money.
-FB0024,C0043,2025-07-30,Mobile App,8,General,"Service correct, sans plus."
-FB0025,C0044,2025-03-07,SMS,6,Service quality,Le conseiller ne m'a pas rappelé comme promis.
-FB0026,C0046,2025-10-16,Mobile App,4,Mobile app issue,"Impossible d'activer mon compte sur l'appli, le code SMS n'arrive jamais."
-FB0027,C0051,2025-09-06,Branch,9,General,"Rien à dire, tout fonctionne bien."
-FB0028,C0052,2025-10-17,Mobile App,10,Service quality,"Mon problème a fini par être réglé, merci pour le suivi."
-FB0029,C0054,2025-07-19,Mobile App,8,General,Pas de souci particulier pour le moment.
-FB0030,C0056,2025-08-16,SMS,7,General,Pas de souci particulier pour le moment.
-FB0031,C0057,2025-10-01,Mobile App,6,Mobile app issue,L'appli est lente et se déconnecte toute seule.
-FB0032,C0058,2025-12-27,Mobile App,3,Fee complaint,"On m'a prélevé des frais que je ne comprends pas, personne n'explique."
-FB0033,C0060,2025-12-02,SMS,8,General,Pas de souci particulier pour le moment.
-FB0034,C0061,2024-12-04,Branch,9,Transfer delay,"Après ma réclamation, le service a été réactif."
-FB0035,C0062,2025-09-25,Mobile App,6,Card dispute,Ma carte a été bloquée sans raison alors que je voyageais.
-FB0036,C0063,2025-10-19,Branch,6,Service quality,J'ai attendu plus d'une heure en agence pour un simple renseignement.
-FB0037,C0066,2025-11-11,Mobile App,8,General,"Service correct, sans plus."
-FB0038,C0067,2025-07-24,Mobile App,8,Card dispute,"Après ma réclamation, le service a été réactif."
-FB0039,C0069,2025-07-10,Branch,8,Card dispute,"Après ma réclamation, le service a été réactif."
-FB0040,C0070,2025-12-22,Branch,3,ATM issue,J'ai retiré de l'argent et le montant a été débité sans que les billets sortent.
-FB0041,C0072,2024-12-18,SMS,8,Mobile app issue,"Après ma réclamation, le service a été réactif."
-FB0042,C0074,2025-02-22,SMS,6,Service quality,J'ai attendu plus d'une heure en agence pour un simple renseignement.
-FB0043,C0075,2025-12-06,SMS,7,General,Pas de souci particulier pour le moment.
-FB0044,C0077,2025-09-10,SMS,9,General,"Bon accueil en agence, merci à l'équipe."
-FB0045,C0080,2025-12-05,Mobile App,8,Transaction failure,"Mon problème a fini par être réglé, merci pour le suivi."
-FB0046,C0082,2025-02-28,SMS,7,Service quality,"Accueil froid, on m'a renvoyé de guichet en guichet."
-FB0047,C0084,2025-10-07,Branch,4,Service quality,Le conseiller ne m'a pas rappelé comme promis.
-FB0048,C0087,2025-11-20,Mobile App,7,Card dispute,"Une dépense que je n'ai pas faite apparaît sur ma carte, je veux être remboursé."
-FB0049,C0088,2025-12-08,SMS,10,General,"Bon accueil en agence, merci à l'équipe."
-FB0050,C0089,2025-12-31,Mobile App,5,Transfer delay,"Mon virement est arrivé avec trois jours de retard, j'ai raté un paiement."
-FB0051,C0090,2025-12-29,Mobile App,8,General,Pas de souci particulier pour le moment.
-FB0052,C0091,2024-08-20,SMS,5,ATM issue,"Le GAB de mon quartier est souvent en panne, c'est pénible."
-FB0053,C0092,2024-11-05,Mobile App,7,Transfer delay,Les virements sont trop lents par rapport au mobile money.
-FB0054,C0093,2025-12-05,Mobile App,7,General,Pas de souci particulier pour le moment.
-FB0055,C0098,2025-01-19,Branch,6,Fee complaint,"On m'a prélevé des frais que je ne comprends pas, personne n'explique."
-FB0056,C0101,2025-09-28,Branch,8,Transaction failure,"Mon problème a fini par être réglé, merci pour le suivi."
-FB0057,C0102,2025-10-02,SMS,9,General,"Rien à dire, tout fonctionne bien."
-FB0058,C0103,2025-09-04,SMS,9,General,"Conseiller à l'écoute, mon dossier a été traité rapidement."
-FB0059,C0107,2025-08-16,SMS,10,General,"L'appli est pratique, je fais presque tout depuis mon téléphone."
-FB0060,C0108,2025-08-16,SMS,6,Mobile app issue,L'appli est lente et se déconnecte toute seule.
-FB0061,C0109,2024-10-15,SMS,4,Card dispute,Le litige sur ma carte dure depuis des semaines sans réponse.
-FB0062,C0110,2025-07-26,Mobile App,10,General,"L'appli est pratique, je fais presque tout depuis mon téléphone."
-FB0063,C0111,2025-12-17,SMS,5,Card dispute,"Une dépense que je n'ai pas faite apparaît sur ma carte, je veux être remboursé."
-FB0064,C0112,2025-08-26,Mobile App,6,Fee complaint,Je n'ai pas été prévenu avant le changement des frais.
-FB0065,C0115,2025-07-18,Mobile App,6,Service quality,J'ai attendu plus d'une heure en agence pour un simple renseignement.
-FB0066,C0117,2025-10-30,SMS,8,General,"Service correct, sans plus."
-FB0067,C0119,2025-11-11,SMS,7,General,Pas de souci particulier pour le moment.
-FB0068,C0120,2025-10-05,Mobile App,7,General,"Ça va, mais j'aimerais plus d'offres adaptées à mon profil."
-FB0069,C0121,2025-09-20,Mobile App,7,Fee complaint,Je n'ai pas été prévenu avant le changement des frais.
-FB0070,C0122,2025-12-24,SMS,8,General,"Service correct, sans plus."
-FB0071,C0123,2025-08-18,SMS,4,Fee complaint,"On m'a prélevé des frais que je ne comprends pas, personne n'explique."
-FB0072,C0124,2025-12-21,Mobile App,10,ATM issue,"Mon problème a fini par être réglé, merci pour le suivi."
-FB0073,C0126,2025-09-04,SMS,6,Mobile app issue,"L'appli plante dès que je me connecte, je dois passer en agence."
-FB0074,C0135,2025-04-15,Mobile App,6,Fee complaint,Je n'ai pas été prévenu avant le changement des frais.
-FB0075,C0136,2025-11-23,Branch,4,Transaction failure,Plusieurs paiements refusés alors que j'avais le solde.
-FB0076,C0140,2025-06-14,Mobile App,10,Service quality,"Après ma réclamation, le service a été réactif."
+FB0001,C0001,2025-05-22,SMS,9,ATM issue,"After my complaint, the service was fast."
+FB0002,C0002,2025-10-16,Branch,9,Transfer delay,"After my complaint, the service was fast."
+FB0003,C0006,2025-08-23,Mobile App,8,General,"The service is okay, nothing more."
+FB0004,C0007,2024-11-07,SMS,6,Mobile app issue,I cannot activate my account in the app. The SMS code never comes.
+FB0005,C0008,2025-10-07,Mobile App,7,Transfer delay,My transfer arrived three days late. I missed a payment.
+FB0006,C0010,2025-11-11,SMS,10,General,"Good welcome at the branch, thank you to the team."
+FB0007,C0013,2025-09-01,Branch,7,General,"The service is okay, nothing more."
+FB0008,C0015,2025-09-06,Mobile App,8,Mobile app issue,"After my complaint, the service was fast."
+FB0009,C0016,2025-12-31,SMS,7,Transaction failure,My payment failed but the money left my account anyway.
+FB0010,C0017,2025-05-11,SMS,8,Fee complaint,"My problem was finally solved, thank you for the follow-up."
+FB0011,C0018,2025-11-05,SMS,8,General,"The service is okay, nothing more."
+FB0012,C0019,2025-12-13,SMS,7,General,No special problem for now.
+FB0013,C0021,2024-11-15,Branch,9,Card dispute,"My problem was finally solved, thank you for the follow-up."
+FB0014,C0024,2025-12-03,Branch,4,Service quality,The advisor did not call me back as promised.
+FB0015,C0025,2025-12-14,Mobile App,10,Mobile app issue,"My problem was finally solved, thank you for the follow-up."
+FB0016,C0027,2025-07-15,SMS,9,Transaction failure,"My problem was finally solved, thank you for the follow-up."
+FB0017,C0031,2025-12-30,SMS,7,General,No special problem for now.
+FB0018,C0032,2025-12-31,SMS,7,Service quality,Cold welcome. I was sent from one desk to another.
+FB0019,C0034,2025-11-14,Branch,7,Transfer delay,Transfers are too slow compared to mobile money.
+FB0020,C0036,2025-08-06,Mobile App,8,Transfer delay,"My problem was finally solved, thank you for the follow-up."
+FB0021,C0037,2025-05-19,Mobile App,9,Service quality,"After my complaint, the service was fast."
+FB0022,C0039,2025-06-01,SMS,9,Fee complaint,"My problem was finally solved, thank you for the follow-up."
+FB0023,C0042,2025-05-27,Mobile App,3,Transfer delay,Transfers are too slow compared to mobile money.
+FB0024,C0043,2025-07-30,Mobile App,8,General,"The service is okay, nothing more."
+FB0025,C0044,2025-03-07,SMS,6,Service quality,The advisor did not call me back as promised.
+FB0026,C0046,2025-10-16,Mobile App,4,Mobile app issue,I cannot activate my account in the app. The SMS code never comes.
+FB0027,C0051,2025-09-06,Branch,9,General,"Nothing to say, everything works well."
+FB0028,C0052,2025-10-17,Mobile App,10,Service quality,"My problem was finally solved, thank you for the follow-up."
+FB0029,C0054,2025-07-19,Mobile App,8,General,No special problem for now.
+FB0030,C0056,2025-08-16,SMS,7,General,No special problem for now.
+FB0031,C0057,2025-10-01,Mobile App,6,Mobile app issue,The app is slow and logs me out by itself.
+FB0032,C0058,2025-12-27,Mobile App,3,Fee complaint,I was charged fees that I do not understand. Nobody explains.
+FB0033,C0060,2025-12-02,SMS,8,General,No special problem for now.
+FB0034,C0061,2024-12-04,Branch,9,Transfer delay,"After my complaint, the service was fast."
+FB0035,C0062,2025-09-25,Mobile App,6,Card dispute,My card was blocked for no reason while I was traveling.
+FB0036,C0063,2025-10-19,Branch,6,Service quality,I waited more than one hour at the branch for simple information.
+FB0037,C0066,2025-11-11,Mobile App,8,General,"The service is okay, nothing more."
+FB0038,C0067,2025-07-24,Mobile App,8,Card dispute,"After my complaint, the service was fast."
+FB0039,C0069,2025-07-10,Branch,8,Card dispute,"After my complaint, the service was fast."
+FB0040,C0070,2025-12-22,Branch,3,ATM issue,"I withdrew money and the amount was taken, but no cash came out."
+FB0041,C0072,2024-12-18,SMS,8,Mobile app issue,"After my complaint, the service was fast."
+FB0042,C0074,2025-02-22,SMS,6,Service quality,I waited more than one hour at the branch for simple information.
+FB0043,C0075,2025-12-06,SMS,7,General,No special problem for now.
+FB0044,C0077,2025-09-10,SMS,9,General,"Good welcome at the branch, thank you to the team."
+FB0045,C0080,2025-12-05,Mobile App,8,Transaction failure,"My problem was finally solved, thank you for the follow-up."
+FB0046,C0082,2025-02-28,SMS,7,Service quality,Cold welcome. I was sent from one desk to another.
+FB0047,C0084,2025-10-07,Branch,4,Service quality,The advisor did not call me back as promised.
+FB0048,C0087,2025-11-20,Mobile App,7,Card dispute,A payment that I did not make appears on my card. I want a refund.
+FB0049,C0088,2025-12-08,SMS,10,General,"Good welcome at the branch, thank you to the team."
+FB0050,C0089,2025-12-31,Mobile App,5,Transfer delay,My transfer arrived three days late. I missed a payment.
+FB0051,C0090,2025-12-29,Mobile App,8,General,No special problem for now.
+FB0052,C0091,2024-08-20,SMS,5,ATM issue,The ATM in my area is often broken. It is annoying.
+FB0053,C0092,2024-11-05,Mobile App,7,Transfer delay,Transfers are too slow compared to mobile money.
+FB0054,C0093,2025-12-05,Mobile App,7,General,No special problem for now.
+FB0055,C0098,2025-01-19,Branch,6,Fee complaint,I was charged fees that I do not understand. Nobody explains.
+FB0056,C0101,2025-09-28,Branch,8,Transaction failure,"My problem was finally solved, thank you for the follow-up."
+FB0057,C0102,2025-10-02,SMS,9,General,"Nothing to say, everything works well."
+FB0058,C0103,2025-09-04,SMS,9,General,The advisor listened to me and my case was handled fast.
+FB0059,C0107,2025-08-16,SMS,10,General,The app is practical. I do almost everything from my phone.
+FB0060,C0108,2025-08-16,SMS,6,Mobile app issue,The app is slow and logs me out by itself.
+FB0061,C0109,2024-10-15,SMS,4,Card dispute,The dispute on my card has lasted for weeks with no answer.
+FB0062,C0110,2025-07-26,Mobile App,10,General,The app is practical. I do almost everything from my phone.
+FB0063,C0111,2025-12-17,SMS,5,Card dispute,A payment that I did not make appears on my card. I want a refund.
+FB0064,C0112,2025-08-26,Mobile App,6,Fee complaint,Nobody told me before the fees changed.
+FB0065,C0115,2025-07-18,Mobile App,6,Service quality,I waited more than one hour at the branch for simple information.
+FB0066,C0117,2025-10-30,SMS,8,General,"The service is okay, nothing more."
+FB0067,C0119,2025-11-11,SMS,7,General,No special problem for now.
+FB0068,C0120,2025-10-05,Mobile App,7,General,"It is fine, but I would like more offers that fit my profile."
+FB0069,C0121,2025-09-20,Mobile App,7,Fee complaint,Nobody told me before the fees changed.
+FB0070,C0122,2025-12-24,SMS,8,General,"The service is okay, nothing more."
+FB0071,C0123,2025-08-18,SMS,4,Fee complaint,I was charged fees that I do not understand. Nobody explains.
+FB0072,C0124,2025-12-21,Mobile App,10,ATM issue,"My problem was finally solved, thank you for the follow-up."
+FB0073,C0126,2025-09-04,SMS,6,Mobile app issue,The app crashes as soon as I log in. I have to go to the branch.
+FB0074,C0135,2025-04-15,Mobile App,6,Fee complaint,Nobody told me before the fees changed.
+FB0075,C0136,2025-11-23,Branch,4,Transaction failure,Several payments were refused even though I had enough money.
+FB0076,C0140,2025-06-14,Mobile App,10,Service quality,"After my complaint, the service was fast."
